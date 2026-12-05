@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Limitum</title>
+  <desc>Two rounded quota readouts in mint and lavender on an indigo tile.</desc>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.75" y2="1">
+      <stop stop-color="#2B285D"/>
+      <stop offset="1" stop-color="#141835"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0.8" y2="1">
+      <stop stop-color="#7D72BD" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#7D72BD" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+  <rect x="72" y="72" width="880" height="880" rx="192" fill="url(#tile)" stroke="url(#rim)" stroke-width="6"/>
+  <rect x="238" y="354" width="548" height="120" rx="60" fill="#45466C"/>
+  <rect x="238" y="550" width="548" height="120" rx="60" fill="#45466C"/>
+  <rect x="238" y="354" width="384" height="120" rx="60" fill="#87F1DC"/>
+  <rect x="238" y="550" width="256" height="120" rx="60" fill="#B9AAFF"/>
+</svg>

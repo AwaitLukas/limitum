@@ -1,0 +1,42 @@
+{
+  "color-space-for-untagged-svg-colors": "display-p3",
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": ["extended-srgb:0.1686,0.1569,0.3647,1.0000", "extended-srgb:0.0784,0.0941,0.2078,1.0000"]
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": ["extended-srgb:0.1255,0.1176,0.2745,1.0000", "extended-srgb:0.0627,0.0745,0.1686,1.0000"]
+      }
+    }
+  ],
+  "groups": [
+    {
+      "layers": [
+        { "image-name": "Tracks.svg", "name": "Tracks", "glass": false }
+      ],
+      "lighting": "individual",
+      "opacity": 0.9,
+      "translucency": { "enabled": false, "value": 0.5 }
+    },
+    {
+      "layers": [
+        {
+          "image-name": "Session.svg", "name": "Session", "glass": false,
+          "fill-specializations": [{ "value": { "solid": "extended-srgb:0.5294,0.9451,0.8627,1.0000" } }]
+        },
+        {
+          "image-name": "Weekly.svg", "name": "Weekly", "glass": false,
+          "fill-specializations": [{ "value": { "solid": "extended-srgb:0.7255,0.6667,1.0000,1.0000" } }]
+        }
+      ],
+      "lighting": "individual",
+      "specular": false,
+      "translucency": { "enabled": false, "value": 0.5 }
+    }
+  ],
+  "supported-platforms": { "circles": ["watchOS"], "squares": "shared" }
+}
