@@ -5,6 +5,10 @@
 <h1 align="center">Limitum</h1>
 
 <p align="center">
+  <img width="496" height="30" alt="Screenshot 2026-12-04 at 21 32 57" src="https://github.com/user-attachments/assets/ab979c10-26cd-4c66-bef7-89949fb06988" />
+</p>
+
+<p align="center">
   Remaining Claude and Codex quota in your macOS menu bar.
 </p>
 
