@@ -43,3 +43,50 @@ import Testing
     #expect(reading.menuValue(at: now + 1_799) == "80%")
     #expect(reading.menuValue(at: now + 1_800) == "—")
 }
+
+@Test func aUsedUpLimitCountsDownToItsResetMinuteByMinute() throws {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let reset = now + 2 * 3_600 + 13 * 60 + 30
+    let session = try #require(QuotaWindow(usedPercent: 100, resetsAt: reset, durationMinutes: 300))
+    let weekly = try #require(QuotaWindow(usedPercent: 40, resetsAt: now + 3 * 86_400, durationMinutes: 10_080))
+    let reading = QuotaReading(source: .claudeCode, observedAt: now, windows: [session, weekly])
+
+    #expect(reading.blockedUntil(at: now) == reset)
+    #expect(reading.menuValue(at: now) == "↻ 2h 14m")
+    #expect(reading.nextDisplayChange(after: now) == reset - 133 * 60)
+    #expect(reading.menuValue(at: reset - 133 * 60) == "↻ 2h 13m")
+    #expect(reading.menuValue(at: reset - 120 * 60) == "↻ 2h")
+    #expect(reading.menuValue(at: reset - 61) == "↻ 2m")
+    #expect(reading.menuValue(at: reset - 60) == "↻ 1m")
+    #expect(reading.menuValue(at: reset - 1) == "↻ 1m")
+    #expect(reading.nextDisplayChange(after: reset - 1) == reset)
+    #expect(reading.menuValue(at: reset) == "—")
+}
+
+@Test func aUsedUpWeeklyLimitShowsItsResetDayUntilTheFinalDay() throws {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let reset = now + 3 * 86_400
+    let session = try #require(QuotaWindow(usedPercent: 36, resetsAt: now + 3_600, durationMinutes: 300))
+    let weekly = try #require(QuotaWindow(usedPercent: 100, resetsAt: reset, durationMinutes: 10_080))
+    let reading = QuotaReading(source: .codex, observedAt: now, windows: [session, weekly])
+
+    #expect(reading.menuValue(at: now) == "↻ " + reset.formatted(.dateTime.weekday(.abbreviated).hour().minute()))
+    #expect(reading.nextDisplayChange(after: now + 3_600) == reset - 86_400)
+    #expect(reading.menuValue(at: reset - 86_400) == "↻ 24h")
+    #expect(reading.menuValue(at: reset - 86_340) == "↻ 23h 59m")
+
+    let usedUpSession = try #require(QuotaWindow(usedPercent: 100, resetsAt: now + 3_600, durationMinutes: 300))
+    let bothUsedUp = QuotaReading(source: .codex, observedAt: now, windows: [usedUpSession, weekly])
+    #expect(bothUsedUp.blockedUntil(at: now) == reset)
+}
+
+@Test func aUsedUpLimitWithoutAResetTimeShowsZeroPercent() throws {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let session = try #require(QuotaWindow(usedPercent: 36, resetsAt: nil, durationMinutes: 300))
+    let weekly = try #require(QuotaWindow(usedPercent: 100, resetsAt: nil, durationMinutes: 10_080))
+    let reading = QuotaReading(source: .claudeDesktop, observedAt: now, windows: [session, weekly])
+
+    #expect(reading.blockedUntil(at: now) == nil)
+    #expect(reading.menuValue(at: now) == "0%")
+    #expect(reading.menuValue(at: now + 1_800) == "—")
+}

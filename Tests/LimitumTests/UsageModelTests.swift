@@ -74,6 +74,19 @@ import Testing
 }
 
 @MainActor
+@Test func aUsedUpLimitCountsDownInTheMenuBarWithoutRefreshingProviders() async throws {
+    let time = TestTime()
+    let model = try time.makeModel(claudeExpiresAfter: 2 * 3_600 + 14 * 60, claudeUsedPercent: 100)
+    let launch = try #require(model.refresh())
+    await launch.value
+    #expect(model.display.menuTitle == "Claude ↻ 2h 14m · Codex 40%")
+
+    time.advance(by: 60)
+    #expect(model.updateIfDue() == nil)
+    #expect(model.display.menuTitle == "Claude ↻ 2h 13m · Codex 40%")
+}
+
+@MainActor
 private final class TestTime {
     private var instant = ContinuousClock.now
     private var date = Date(timeIntervalSince1970: 1_800_000_000)
@@ -83,8 +96,12 @@ private final class TestTime {
         date += TimeInterval(seconds)
     }
 
-    func makeModel(claudeExpiresAfter: TimeInterval = 3_600, hasCodex: Bool = true) throws -> UsageModel {
-        let claudeWindow = try #require(QuotaWindow(usedPercent: 25, resetsAt: date + claudeExpiresAfter, durationMinutes: 300))
+    func makeModel(
+        claudeExpiresAfter: TimeInterval = 3_600, claudeUsedPercent: Double = 25, hasCodex: Bool = true
+    ) throws -> UsageModel {
+        let claudeWindow = try #require(QuotaWindow(
+            usedPercent: claudeUsedPercent, resetsAt: date + claudeExpiresAfter, durationMinutes: 300
+        ))
         let codexWindow = try #require(QuotaWindow(usedPercent: 60, resetsAt: date + 3_600, durationMinutes: 300))
         let claude = QuotaReading(source: .claudeCode, observedAt: date, windows: [claudeWindow])
         let codex = QuotaReading(source: .codex, observedAt: date, windows: [codexWindow])

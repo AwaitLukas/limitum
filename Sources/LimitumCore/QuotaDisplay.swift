@@ -5,15 +5,23 @@ public struct QuotaDisplay {
         public let name: String
         public let status: QuotaStatus
         public let value: String
+        fileprivate let accessibilityLabel: String
 
         public var id: String { name }
 
-        fileprivate var accessibilityLabel: String {
-            if value == "—" { return "\(name) usage unavailable" }
-            if value.hasSuffix(" wk") {
-                return "\(name) \(value.dropLast(3)) of weekly quota remaining"
+        fileprivate init(name: String, status: QuotaStatus, at now: Date) {
+            self.name = name
+            self.status = status
+            value = status.reading?.menuValue(at: now) ?? "—"
+            accessibilityLabel = if let reset = status.reading?.blockedUntil(at: now) {
+                "\(name) limit reached, resets \(RelativeDateTimeFormatter().localizedString(for: reset, relativeTo: now))"
+            } else if value == "—" {
+                "\(name) usage unavailable"
+            } else if value.hasSuffix(" wk") {
+                "\(name) \(value.dropLast(3)) of weekly quota remaining"
+            } else {
+                "\(name) \(value) remaining"
             }
-            return "\(name) \(value) remaining"
         }
     }
 
@@ -21,8 +29,7 @@ public struct QuotaDisplay {
 
     public init(claude: QuotaStatus, codex: QuotaStatus, at now: Date) {
         providers = [("Claude", claude), ("Codex", codex)].compactMap { name, status in
-            guard status.isConfigured else { return nil }
-            return Provider(name: name, status: status, value: status.reading?.menuValue(at: now) ?? "—")
+            status.isConfigured ? Provider(name: name, status: status, at: now) : nil
         }
     }
 

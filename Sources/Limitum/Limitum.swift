@@ -35,7 +35,11 @@ enum Limitum {
     private static func printStatus(_ provider: String, _ result: QuotaResult) {
         switch result {
         case .reading(let reading):
-            print("\(provider): \(reading.menuValue(at: .now)) remaining via \(reading.source.rawValue)")
+            let now = Date.now
+            let value = reading.blockedUntil(at: now).map {
+                "limit reached, resets \($0.formatted(date: .abbreviated, time: .shortened))"
+            } ?? "\(reading.menuValue(at: now)) remaining"
+            print("\(provider): \(value) via \(reading.source.rawValue)")
         case .notConfigured(let reason), .unavailable(let reason), .failed(let reason, _):
             print("\(provider): \(reason)")
         }

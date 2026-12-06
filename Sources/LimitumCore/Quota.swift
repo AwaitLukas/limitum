@@ -54,6 +54,9 @@ public struct QuotaReading: Sendable, Codable, Equatable {
     }
 
     public func menuValue(at now: Date) -> String {
+        if let reset = blockedUntil(at: now) { return "↻ " + Self.resetLabel(reset, at: now) }
+        // Desktop history omits resets, so a used-up limit there can only show 0%.
+        if windows.contains(where: { isExhausted($0, at: now) }) { return "0%" }
         guard let first = windows.first, isCurrent(first, at: now) else { return "—" }
         let suffix = first.durationMinutes == 10_080 ? " wk" : ""
         return first.displayRemaining + suffix
@@ -63,8 +66,39 @@ public struct QuotaReading: Sendable, Codable, Equatable {
         windows.contains { isCurrent($0, at: now) }
     }
 
+    /// When every used-up limit has reset; nil if none is used up or a reset time is unknown.
+    public func blockedUntil(at now: Date) -> Date? {
+        let resets = windows.filter { isExhausted($0, at: now) }.map(\.resetsAt)
+        return resets.contains(nil) ? nil : resets.compactMap { $0 }.max()
+    }
+
     public func nextDisplayChange(after now: Date) -> Date? {
-        windows.map(expiration(of:)).filter { $0 > now }.min()
+        var changes = windows.map(expiration(of:))
+        if let reset = blockedUntil(at: now) {
+            // The reset label becomes a countdown a day out, then changes every minute.
+            let remaining = reset.timeIntervalSince(now)
+            changes.append(remaining > Self.countdownSpan
+                ? reset - Self.countdownSpan
+                : reset - ((remaining / 60).rounded(.up) - 1) * 60)
+        }
+        return changes.filter { $0 > now }.min()
+    }
+
+    private static let countdownSpan: TimeInterval = 86_400
+
+    private static func resetLabel(_ reset: Date, at now: Date) -> String {
+        let remaining = reset.timeIntervalSince(now)
+        if remaining > countdownSpan { return reset.formatted(.dateTime.weekday(.abbreviated).hour().minute()) }
+        let minutes = Int((remaining / 60).rounded(.up))
+        switch (minutes / 60, minutes % 60) {
+        case (0, let minutes): return "\(minutes)m"
+        case (let hours, 0): return "\(hours)h"
+        case (let hours, let minutes): return "\(hours)h \(minutes)m"
+        }
+    }
+
+    private func isExhausted(_ window: QuotaWindow, at now: Date) -> Bool {
+        window.usedPercent >= 100 && isCurrent(window, at: now)
     }
 
     private func expiration(of window: QuotaWindow) -> Date {

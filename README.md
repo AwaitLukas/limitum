@@ -106,6 +106,10 @@ you use both. Limitum displays reset times when the reading includes them.
 - The first available window is shown in the menu bar. A weekly-only reading
   carries a `wk` suffix. An expired or unavailable reading appears as `—`.
   Desktop readings without a reset time are shown for up to 30 minutes.
+- When any limit is used up, the menu bar shows when it resets instead of `0%`:
+  a countdown such as `↻ 2h 14m` within a day, otherwise the weekday and time.
+  If several limits are used up, it shows the latest reset. Desktop readings
+  without a reset time show `0%`.
 - To update, quit Limitum, run `git pull --ff-only`, rebuild with
   `./Scripts/build-app.sh`, and reopen the app.
 
